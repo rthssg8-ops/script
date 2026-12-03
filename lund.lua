@@ -7958,12 +7958,16 @@ end)()
 -- ============================================================================
 -- JAMUN OWNER CONFIG + HEADTAG SYSTEM (v11 Elite · Avatar · Rank Badge · Reanim-Safe)
 -- ============================================================================
+local JAMUN_OWNERS = {
+    ["armaan_lulla"] = "Armaan_noMore",
+    ["shivyy7711"]   = "chocolavacake",
+}
 local JAMUN_OWNER_USERNAME = "armaan_lulla"
 local JAMUN_OWNER_DISPLAY  = "Armaan_noMore"
 
 local function isJamunOwner(player)
     if not player then return false end
-    return string.lower(tostring(player.Name or "")) == JAMUN_OWNER_USERNAME
+    return JAMUN_OWNERS[string.lower(tostring(player.Name or ""))] ~= nil
 end
 
 local JAMUN_CO_ADMINS = {} -- [lowercase username] = true (managed via ;admin / ;unadmin)
@@ -8744,7 +8748,7 @@ local __HT = {
 end)()
 
 -- ============================================================================
--- JAMUN OWNER & CO-ADMIN COMMANDS (Owner: @Armaan_lulla / Armaan_noMore · v11)
+-- JAMUN OWNER & CO-ADMIN COMMANDS (Owners: @Armaan_lulla & @shivyy7711 · v11)
 -- Works via TextChatService, Legacy Chat & On-Screen Command Bar
 -- ============================================================================
 ;(function()
@@ -9227,7 +9231,7 @@ end)()
                 JAMUN_CO_ADMINS[string.lower(target.Name)] = true
                 if __HT and type(__HT.RebuildAll) == "function" then pcall(__HT.RebuildAll) end
                 if sender == LP then admNotify("Jamun Admin", "Granted Co-Admin to " .. target.DisplayName, 4) end
-                if target == LP then admNotify("Jamun Admin", "You were granted Co-Admin by " .. JAMUN_OWNER_DISPLAY .. "! Type ;cmds", 5) end
+                if target == LP then admNotify("Jamun Admin", "You were granted Co-Admin by " .. sender.DisplayName .. "! Type ;cmds", 5) end
             end
             return
         elseif cmd == "unadmin" then
@@ -9240,7 +9244,8 @@ end)()
             return
         elseif cmd == "admins" then
             if sender == LP then
-                local list = { JAMUN_OWNER_DISPLAY .. " (Owner)" }
+                local list = {}
+                for u, d in pairs(JAMUN_OWNERS) do table.insert(list, d .. " (@" .. u .. " · Owner)") end
                 for k in pairs(JAMUN_CO_ADMINS) do table.insert(list, "@" .. k) end
                 admNotify("Jamun Admins", table.concat(list, ", "), 5)
             end
@@ -9567,7 +9572,8 @@ end)()
 
     if isJamunOwner(LP) then
         task.defer(function()
-            admNotify("Jamun Owner Loaded", "Welcome " .. JAMUN_OWNER_DISPLAY .. " (@" .. JAMUN_OWNER_USERNAME .. ") · Type ;cmds", 5)
+            local disp = JAMUN_OWNERS[string.lower(LP.Name)] or LP.DisplayName
+            admNotify("Jamun Owner Loaded", "Welcome " .. disp .. " (@" .. LP.Name .. ") · Type ;cmds", 5)
         end)
     end
 end)()
@@ -12991,7 +12997,7 @@ tabBuilders.others = function()
     yOff = yOff + 130
     local admTitle=L(sysHost,"Owner & Co-Admin Commands",13,C.text); admTitle.Size=UDim2.new(1,0,0,18); admTitle.Position=UDim2.fromOffset(0,yOff)
     local admCard=glassTile(sysHost); admCard.Size=UDim2.new(1,0,0,104); admCard.Position=UDim2.fromOffset(0,yOff+22)
-    local admL=L(admCard,"Owner: @Armaan_lulla (Armaan_noMore) · Prefix: ; ! .",10,C.accent)
+    local admL=L(admCard,"Owners: @Armaan_lulla & @shivyy7711 · Prefix: ; ! .",10,C.accent)
     admL.Size=UDim2.new(1,-108,0,14); admL.Position=UDim2.fromOffset(10,8)
     local admOpenBtn=BTN(admCard,"Cmd Panel")
     admOpenBtn.Size=UDim2.fromOffset(82,24); admOpenBtn.Position=UDim2.new(1,-92,0,6); admOpenBtn.TextSize=10; hov(admOpenBtn)
